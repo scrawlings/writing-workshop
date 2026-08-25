@@ -117,3 +117,29 @@ def update_password(
     if not verify_password(current_password, user.password_hash):
         return None
     return force_set_password(db, user, new_password=new_password)
+
+
+def user_exists(db: DbSession) -> bool:
+    return db.exec(select(User)).first() is not None
+
+
+def bootstrap_or_reset_password(
+    db: DbSession, *, new_password: str, username: str | None = None
+) -> User:
+    """The break-glass CLI's entry point. If the single User row already
+    exists, resets its password (`username` is ignored — there's only one
+    account it could mean). If no User exists yet, creates it as the very
+    first user — the app has no signup flow, so this is the only way in —
+    and `username` is required in that case. Raises if more than one User
+    row exists, which should never happen since nothing else can create one."""
+    existing_users = db.exec(select(User)).all()
+
+    if len(existing_users) > 1:
+        raise RuntimeError("More than one user row exists — this app only supports a single user.")
+
+    if not existing_users:
+        if not username:
+            raise ValueError("username is required to create the first user")
+        return create_user(db, username=username, password=new_password)
+
+    return force_set_password(db, existing_users[0], new_password=new_password)
