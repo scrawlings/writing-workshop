@@ -3,6 +3,9 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+from writing_workspace.auth import (
+    models as auth_models,  # noqa: F401 — registers tables on SQLModel.metadata
+)
 from writing_workspace.db import DATABASE_URL, SQLModel
 
 # this is the Alembic Config object, which provides

@@ -4,11 +4,11 @@
 
 **Blocked by:** None — can start immediately
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `uv run pytest` runs (even a single trivial smoke test) against the real FastAPI app via `TestClient` over the seam agreed for backend testing
-- [ ] `ruff check` and `pyright` run clean
-- [ ] Frontend has a Vitest test exercising a placeholder TS module (the module-boundary seam, not the DOM)
-- [ ] Visiting the app in a browser over HTTPS shows a page (even a placeholder), using the self-signed certificate
-- [ ] `npm`/frontend build output is served as static assets by the FastAPI process in a production-style run
-- [ ] Alembic can run a migration against the SQLite database
+- [x] `uv run pytest` runs (even a single trivial smoke test) against the real FastAPI app via `TestClient` over the seam agreed for backend testing
+- [x] `ruff check` and `pyright` run clean
+- [x] Frontend has a Vitest test exercising a placeholder TS module (the module-boundary seam, not the DOM)
+- [x] Visiting the app in a browser over HTTPS shows a page (even a placeholder), using the self-signed certificate
+- [x] `npm`/frontend build output is served as static assets by the FastAPI process in a production-style run
+- [x] Alembic can run a migration against the SQLite database

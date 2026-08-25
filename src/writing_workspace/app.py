@@ -1,6 +1,7 @@
 from fastapi import APIRouter, FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from writing_workspace.auth.router import router as auth_router
 from writing_workspace.paths import REPO_ROOT
 
 FRONTEND_DIST = REPO_ROOT / "frontend" / "dist"
@@ -16,6 +17,7 @@ def health() -> dict[str, str]:
 def create_app() -> FastAPI:
     app = FastAPI()
     app.include_router(router)
+    app.include_router(auth_router)
 
     if FRONTEND_DIST.is_dir():
         app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")

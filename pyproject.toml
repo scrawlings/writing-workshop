@@ -8,6 +8,7 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "alembic>=1.19.1",
+    "argon2-cffi>=25.1.0",
     "fastapi>=0.141.1",
     "sqlmodel>=0.0.39",
     "uvicorn[standard]>=0.52.4",
@@ -33,9 +34,16 @@ dev = [
 
 [tool.ruff]
 src = ["src", "tests"]
+line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency-injection idiom is Depends(...)/Cookie(...)/Query(...) as
+# argument defaults — that's the framework's designed usage, not the mutable-default
+# footgun B008 exists to catch.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Cookie", "fastapi.Query"]
 
 [tool.pyright]
 include = ["src", "tests"]

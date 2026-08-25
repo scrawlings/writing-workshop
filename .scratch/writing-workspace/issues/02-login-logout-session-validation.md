@@ -4,12 +4,12 @@
 
 **Blocked by:** 01 — Project scaffolding & deployable skeleton
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Logging in with the correct username/password issues a session cookie and creates a `Session` row
-- [ ] Logging in with an incorrect password is rejected and no session is created
-- [ ] A request to an authenticated route without a valid session cookie is rejected
-- [ ] A request to an authenticated route with a valid, unexpired, unrevoked session succeeds
-- [ ] The session-check endpoint returns invalid for a missing/expired/revoked session and valid otherwise; the frontend redirects to login on invalid
-- [ ] Logout revokes the current session's `Session` row; the same cookie no longer authenticates afterward
-- [ ] Logout does not affect other active sessions (verified once ticket 03 exists, but the revoke-only-current behavior should already be scoped correctly here)
+- [x] Logging in with the correct username/password issues a session cookie and creates a `Session` row
+- [x] Logging in with an incorrect password is rejected and no session is created
+- [x] A request to an authenticated route without a valid session cookie is rejected
+- [x] A request to an authenticated route with a valid, unexpired, unrevoked session succeeds
+- [x] The session-check endpoint returns invalid for a missing/expired/revoked session and valid otherwise; the frontend redirects to login on invalid
+- [x] Logout revokes the current session's `Session` row; the same cookie no longer authenticates afterward
+- [x] Logout does not affect other active sessions (verified once ticket 03 exists, but the revoke-only-current behavior should already be scoped correctly here)
