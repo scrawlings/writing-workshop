@@ -4,9 +4,9 @@
 
 **Blocked by:** 02 — Login, logout, and session validation
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Running the script with a new password updates the stored password hash so the new password authenticates successfully
-- [ ] Running the script revokes every existing `Session` row for the user
-- [ ] The script is not exposed as an HTTP endpoint — it only runs via direct host/CLI access
-- [ ] Logging in with the old password fails after the script has run
+- [x] Running the script with a new password updates the stored password hash so the new password authenticates successfully
+- [x] Running the script revokes every existing `Session` row for the user
+- [x] The script is not exposed as an HTTP endpoint — it only runs via direct host/CLI access
+- [x] Logging in with the old password fails after the script has run

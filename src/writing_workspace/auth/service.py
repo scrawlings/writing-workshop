@@ -94,6 +94,20 @@ def revoke_all_sessions(db: DbSession, user_id: int) -> None:
     db.commit()
 
 
+def force_set_password(db: DbSession, user: User, *, new_password: str) -> User:
+    """Sets the password without verifying any existing credential, then revokes
+    every session for the user. This is the break-glass path — used by
+    `update_password` after it has verified the current password, and directly
+    by the CLI reset script, which has no credential to verify."""
+    assert user.id is not None, "user must be persisted to have sessions to revoke"
+
+    user.password_hash = hash_password(new_password)
+    db.add(user)
+    db.commit()
+    revoke_all_sessions(db, user.id)
+    return user
+
+
 def update_password(
     db: DbSession, user: User, *, current_password: str, new_password: str
 ) -> User | None:
@@ -102,11 +116,4 @@ def update_password(
     `current_password` was wrong, mirroring `authenticate`'s failure shape."""
     if not verify_password(current_password, user.password_hash):
         return None
-
-    assert user.id is not None, "user must be persisted to have sessions to revoke"
-
-    user.password_hash = hash_password(new_password)
-    db.add(user)
-    db.commit()
-    revoke_all_sessions(db, user.id)
-    return user
+    return force_set_password(db, user, new_password=new_password)
