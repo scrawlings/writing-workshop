@@ -1,0 +1,3 @@
+# Multi-page app instead of a client-side router
+
+Given Vite, TypeScript, and CodeMirror are already in the stack, a reader might expect a single-page app with client-side routing between the project list and the editor. We chose a multi-page app instead — FastAPI serves separate HTML entry points, plain `<a href>` links and full page loads move between the project list and the editor — because the app only has two real screens. A router is infrastructure for a navigation problem this app doesn't have; the rich, stateful part (editing) is still full TS/CodeMirror within the editor page. Vite's multi-page build mode supports this natively.
