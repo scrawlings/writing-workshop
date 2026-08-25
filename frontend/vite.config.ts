@@ -11,6 +11,7 @@ export default defineConfig({
       input: {
         main: resolve(root, "index.html"),
         login: resolve(root, "login.html"),
+        editor: resolve(root, "editor.html"),
       },
     },
   },

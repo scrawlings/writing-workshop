@@ -7,7 +7,17 @@
     <title>Writing Workspace</title>
   </head>
   <body>
-    <div id="app"></div>
+    <main id="app">
+      <h1>Writing Workspace</h1>
+      <form id="create-project-form">
+        <label>
+          New project
+          <input type="text" name="title" placeholder="Project title" required />
+        </label>
+        <button type="submit">Create</button>
+      </form>
+      <ul id="project-list"></ul>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

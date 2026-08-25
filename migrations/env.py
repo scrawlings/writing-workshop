@@ -7,6 +7,9 @@ from writing_workspace.auth import (
     models as auth_models,  # noqa: F401 — registers tables on SQLModel.metadata
 )
 from writing_workspace.db import DATABASE_URL, SQLModel
+from writing_workspace.projects import (
+    models as projects_models,  # noqa: F401 — registers tables on SQLModel.metadata
+)
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

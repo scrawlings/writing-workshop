@@ -4,13 +4,13 @@
 
 **Blocked by:** 02 — Login, logout, and session validation
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The Project list is only reachable with a valid session; unauthenticated requests are rejected
-- [ ] Creating a Project creates both the `Project` row and its `Document` row (with `format` defaulting to `text`) in one step
-- [ ] The Project list shows all of the author's Projects and reflects renames and deletions
-- [ ] Renaming a Project updates its title as shown in the list
-- [ ] Deleting a Project removes it (and its Document) from the list
-- [ ] Opening a Project navigates to a distinct editor page (full page load) showing that Project's Document
-- [ ] Editing the Document's text in the CodeMirror editor and saving persists the new text
-- [ ] Reloading the editor page shows the most recently saved Document text
+- [x] The Project list is only reachable with a valid session; unauthenticated requests are rejected
+- [x] Creating a Project creates both the `Project` row and its `Document` row (with `format` defaulting to `text`) in one step
+- [x] The Project list shows all of the author's Projects and reflects renames and deletions
+- [x] Renaming a Project updates its title as shown in the list
+- [x] Deleting a Project removes it (and its Document) from the list
+- [x] Opening a Project navigates to a distinct editor page (full page load) showing that Project's Document
+- [x] Editing the Document's text in the CodeMirror editor and saving persists the new text
+- [x] Reloading the editor page shows the most recently saved Document text
