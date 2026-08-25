@@ -1,0 +1,46 @@
+[project]
+name = "writing-workspace"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "Julian Kelsey", email = "julian.b.kelsey@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.19.1",
+    "fastapi>=0.141.1",
+    "sqlmodel>=0.0.39",
+    "uvicorn[standard]>=0.52.4",
+]
+
+[project.scripts]
+writing-workspace-serve = "writing_workspace.dev_server:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    # Not imported directly: starlette.testclient.TestClient auto-detects it
+    # and drops the "install httpx2 instead" deprecation warning.
+    "httpx2>=2.12.0",
+    "pyright>=1.1.411",
+    "pytest>=9.1.1",
+    "ruff>=0.16.4",
+]
+
+[tool.ruff]
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+pythonVersion = "3.14"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
