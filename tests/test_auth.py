@@ -11,6 +11,11 @@ from writing_workspace.auth.models import Session
 from writing_workspace.clock import utc_now
 
 
+def _login(client: TestClient, seeded_user: dict[str, str]) -> None:
+    response = client.post("/api/auth/login", json=seeded_user)
+    assert response.status_code == 204
+
+
 def test_login_with_correct_credentials_issues_session_cookie(
     client: TestClient, seeded_user: dict[str, str]
 ) -> None:
@@ -148,3 +153,174 @@ def test_logout_does_not_revoke_a_different_active_session(
     response = other_device.get("/api/auth/me")
 
     assert response.status_code == 200
+
+
+def test_change_password_with_wrong_current_password_is_rejected(
+    client: TestClient, seeded_user: dict[str, str]
+) -> None:
+    _login(client, seeded_user)
+
+    response = client.post(
+        "/api/auth/change-password",
+        json={"current_password": "not the real password", "new_password": "new password 123"},
+    )
+
+    assert response.status_code == 401
+
+
+def test_change_password_with_wrong_current_password_leaves_password_unchanged(
+    client: TestClient, seeded_user: dict[str, str]
+) -> None:
+    _login(client, seeded_user)
+    client.post(
+        "/api/auth/change-password",
+        json={"current_password": "not the real password", "new_password": "new password 123"},
+    )
+
+    other_client = TestClient(app, base_url="https://testserver")
+    response = other_client.post("/api/auth/login", json=seeded_user)
+
+    assert response.status_code == 204
+
+
+def test_change_password_with_correct_current_password_succeeds(
+    client: TestClient, seeded_user: dict[str, str]
+) -> None:
+    _login(client, seeded_user)
+
+    response = client.post(
+        "/api/auth/change-password",
+        json={"current_password": seeded_user["password"], "new_password": "new password 123"},
+    )
+
+    assert response.status_code == 204
+
+
+def test_after_password_change_the_requesting_session_is_revoked(
+    client: TestClient, seeded_user: dict[str, str]
+) -> None:
+    _login(client, seeded_user)
+
+    client.post(
+        "/api/auth/change-password",
+        json={"current_password": seeded_user["password"], "new_password": "new password 123"},
+    )
+    response = client.get("/api/auth/me")
+
+    assert response.status_code == 401
+
+
+def test_after_password_change_a_different_devices_session_is_also_revoked(
+    client: TestClient, seeded_user: dict[str, str]
+) -> None:
+    other_device = TestClient(app, base_url="https://testserver")
+    other_device.post("/api/auth/login", json=seeded_user)
+
+    _login(client, seeded_user)
+    client.post(
+        "/api/auth/change-password",
+        json={"current_password": seeded_user["password"], "new_password": "new password 123"},
+    )
+
+    response = other_device.get("/api/auth/me")
+
+    assert response.status_code == 401
+
+
+def test_after_password_change_a_replayed_stale_cookie_is_rejected(
+    client: TestClient, seeded_user: dict[str, str]
+) -> None:
+    # Proves the server rejects the actual old token value if replayed (e.g. by
+    # someone who captured it), not merely that the client's own cookie jar was
+    # cleared by the response's delete_cookie.
+    login_response = client.post("/api/auth/login", json=seeded_user)
+    stale_token = login_response.cookies[SESSION_COOKIE_NAME]
+
+    client.post(
+        "/api/auth/change-password",
+        json={"current_password": seeded_user["password"], "new_password": "new password 123"},
+    )
+
+    replay_client = TestClient(app, base_url="https://testserver")
+    replay_client.cookies.set(SESSION_COOKIE_NAME, stale_token)
+    replay = replay_client.get("/api/auth/me")
+
+    assert replay.status_code == 401
+
+
+def test_after_password_change_login_requires_the_new_password(
+    client: TestClient, seeded_user: dict[str, str]
+) -> None:
+    _login(client, seeded_user)
+    client.post(
+        "/api/auth/change-password",
+        json={"current_password": seeded_user["password"], "new_password": "new password 123"},
+    )
+
+    old_password_attempt = TestClient(app, base_url="https://testserver").post(
+        "/api/auth/login", json=seeded_user
+    )
+    new_password_attempt = TestClient(app, base_url="https://testserver").post(
+        "/api/auth/login",
+        json={"username": seeded_user["username"], "password": "new password 123"},
+    )
+
+    assert old_password_attempt.status_code == 401
+    assert new_password_attempt.status_code == 204
+
+
+def test_force_logout_revokes_every_session(
+    client: TestClient, seeded_user: dict[str, str]
+) -> None:
+    other_device = TestClient(app, base_url="https://testserver")
+    other_device.post("/api/auth/login", json=seeded_user)
+
+    _login(client, seeded_user)
+    force_logout_response = client.post("/api/auth/force-logout")
+
+    assert force_logout_response.status_code == 204
+    assert client.get("/api/auth/me").status_code == 401
+    assert other_device.get("/api/auth/me").status_code == 401
+
+
+def test_after_force_logout_a_replayed_stale_cookie_is_rejected(
+    client: TestClient, seeded_user: dict[str, str]
+) -> None:
+    login_response = client.post("/api/auth/login", json=seeded_user)
+    stale_token = login_response.cookies[SESSION_COOKIE_NAME]
+
+    client.post("/api/auth/force-logout")
+
+    replay_client = TestClient(app, base_url="https://testserver")
+    replay_client.cookies.set(SESSION_COOKIE_NAME, stale_token)
+    replay = replay_client.get("/api/auth/me")
+
+    assert replay.status_code == 401
+
+
+def test_force_logout_does_not_change_the_password(
+    client: TestClient, seeded_user: dict[str, str]
+) -> None:
+    _login(client, seeded_user)
+    client.post("/api/auth/force-logout")
+
+    other_device = TestClient(app, base_url="https://testserver")
+    response = other_device.post("/api/auth/login", json=seeded_user)
+
+    assert response.status_code == 204
+
+
+def test_force_logout_requires_no_current_password(
+    client: TestClient, seeded_user: dict[str, str]
+) -> None:
+    _login(client, seeded_user)
+
+    response = client.post("/api/auth/force-logout")
+
+    assert response.status_code == 204
+
+
+def test_force_logout_without_a_session_is_rejected(client: TestClient) -> None:
+    response = client.post("/api/auth/force-logout")
+
+    assert response.status_code == 401

@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from sqlmodel import select
+from sqlmodel import col, select
 
 from writing_workspace.auth.models import Session, User
 from writing_workspace.clock import utc_now
@@ -81,3 +81,32 @@ def revoke_session(db: DbSession, session: Session) -> None:
     session.revoked_at = utc_now()
     db.add(session)
     db.commit()
+
+
+def revoke_all_sessions(db: DbSession, user_id: int) -> None:
+    active_sessions = db.exec(
+        select(Session).where(Session.user_id == user_id, col(Session.revoked_at).is_(None))
+    ).all()
+    now = utc_now()
+    for session in active_sessions:
+        session.revoked_at = now
+        db.add(session)
+    db.commit()
+
+
+def update_password(
+    db: DbSession, user: User, *, current_password: str, new_password: str
+) -> User | None:
+    """Verifies `current_password`, then updates the password and revokes every
+    session for the user — including the one making the request. Returns None if
+    `current_password` was wrong, mirroring `authenticate`'s failure shape."""
+    if not verify_password(current_password, user.password_hash):
+        return None
+
+    assert user.id is not None, "user must be persisted to have sessions to revoke"
+
+    user.password_hash = hash_password(new_password)
+    db.add(user)
+    db.commit()
+    revoke_all_sessions(db, user.id)
+    return user
