@@ -97,7 +97,7 @@ Vite's dev server proxies `/api/*` to `https://127.0.0.1:8443` (see the `server.
 
 ### Server framework
 
-**[FastAPI](https://fastapi.tiangolo.com/)** on **[Uvicorn](https://www.uvicorn.org/)**. The app factory is [`src/writing_workspace/app.py`](./src/writing_workspace/app.py); it composes three routers:
+**[FastAPI](https://fastapi.tiangolo.com/)** on **[Uvicorn](https://www.uvicorn.dev/)**. The app factory is [`src/writing_workspace/app.py`](./src/writing_workspace/app.py); it composes three routers:
 
 - [`auth/router.py`](./src/writing_workspace/auth/router.py) — login, logout, session check, password change, force logout
 - [`projects/router.py`](./src/writing_workspace/projects/router.py) — Projects, Documents, Notes, gated as a whole via `dependencies=[Depends(require_session)]`
