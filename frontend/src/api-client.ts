@@ -78,3 +78,51 @@ export async function updateDocument(projectId: number, body: string): Promise<D
   await ensureOk(response, "Failed to save document");
   return (await response.json()) as DocumentContent;
 }
+
+export type NoteKind = "link" | "clipping" | "thought" | "question" | "todo";
+
+export type NoteContent = {
+  id: number;
+  kind: NoteKind;
+  source_url: string | null;
+  body: string;
+  format: ContentFormat;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CreateNoteInput = {
+  kind: NoteKind;
+  body: string;
+  source_url?: string | null;
+};
+
+export async function listNotes(projectId: number): Promise<NoteContent[]> {
+  const response = await fetch(`/api/projects/${projectId}/notes`);
+  await ensureOk(response, "Failed to load notes");
+  return (await response.json()) as NoteContent[];
+}
+
+export async function createNote(projectId: number, note: CreateNoteInput): Promise<NoteContent> {
+  const response = await fetch(`/api/projects/${projectId}/notes`, jsonInit("POST", note));
+  await ensureOk(response, "Failed to create note");
+  return (await response.json()) as NoteContent;
+}
+
+export async function updateNote(
+  projectId: number,
+  noteId: number,
+  body: string,
+): Promise<NoteContent> {
+  const response = await fetch(
+    `/api/projects/${projectId}/notes/${noteId}`,
+    jsonInit("PUT", { body }),
+  );
+  await ensureOk(response, "Failed to save note");
+  return (await response.json()) as NoteContent;
+}
+
+export async function deleteNote(projectId: number, noteId: number): Promise<void> {
+  const response = await fetch(`/api/projects/${projectId}/notes/${noteId}`, { method: "DELETE" });
+  await ensureOk(response, "Failed to delete note");
+}

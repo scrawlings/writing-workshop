@@ -1,14 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   checkSession,
+  createNote,
   createProject,
+  deleteNote,
   deleteProject,
   getDocument,
+  listNotes,
   listProjects,
   login,
   logout,
   renameProject,
   updateDocument,
+  updateNote,
 } from "./api-client";
 
 describe("login", () => {
@@ -215,5 +219,110 @@ describe("updateDocument", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
 
     await expect(updateDocument(1, "text")).rejects.toThrow();
+  });
+});
+
+const note = {
+  id: 1,
+  kind: "thought" as const,
+  source_url: null,
+  body: "A stray idea",
+  format: "text" as const,
+  created_at: "2026-08-25T00:00:00",
+  updated_at: "2026-08-25T00:00:00",
+};
+
+describe("listNotes", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("returns the parsed note list", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify([note])));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const notes = await listNotes(1);
+
+    expect(fetchMock).toHaveBeenCalledWith("/api/projects/1/notes");
+    expect(notes).toEqual([note]);
+  });
+});
+
+describe("createNote", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("posts the note and returns the created note", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(note), { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const created = await createNote(1, { kind: "thought", body: "A stray idea" });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/projects/1/notes",
+      expect.objectContaining({
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "thought", body: "A stray idea" }),
+      }),
+    );
+    expect(created).toEqual(note);
+  });
+
+  it("rejects when the server refuses the request", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
+
+    await expect(createNote(1, { kind: "thought", body: "x" })).rejects.toThrow();
+  });
+});
+
+describe("updateNote", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("puts the new body and returns the updated note", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(note), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const updated = await updateNote(1, 1, "Edited");
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/projects/1/notes/1",
+      expect.objectContaining({
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ body: "Edited" }),
+      }),
+    );
+    expect(updated).toEqual(note);
+  });
+
+  it("rejects when the server refuses the request", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 404 })));
+
+    await expect(updateNote(1, 1, "Edited")).rejects.toThrow();
+  });
+});
+
+describe("deleteNote", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("sends a DELETE request for the note", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await deleteNote(1, 1);
+
+    expect(fetchMock).toHaveBeenCalledWith("/api/projects/1/notes/1", { method: "DELETE" });
+  });
+
+  it("rejects when the server refuses the request", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 404 })));
+
+    await expect(deleteNote(1, 1)).rejects.toThrow();
   });
 });

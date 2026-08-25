@@ -4,12 +4,12 @@
 
 **Blocked by:** 05 — Projects and Document editing
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Creating a Note within a Project requires selecting a `kind` and persists it with `format` defaulting to `text`
-- [ ] A `link`-kind Note can optionally be given a `source_url`; other kinds do not expose that field
-- [ ] Editing a Note's text persists the change
-- [ ] Deleting a Note removes it from the Project's Notes
-- [ ] The editor page displays a Project's Notes grouped or otherwise clearly distinguishable by `kind`
-- [ ] Notes are scoped to their Project — Notes from one Project never appear under another
-- [ ] The Notes area is only reachable with a valid session, same as the rest of the editor page
+- [x] Creating a Note within a Project requires selecting a `kind` and persists it with `format` defaulting to `text`
+- [x] A `link`-kind Note can optionally be given a `source_url`; other kinds do not expose that field
+- [x] Editing a Note's text persists the change
+- [x] Deleting a Note removes it from the Project's Notes
+- [x] The editor page displays a Project's Notes grouped or otherwise clearly distinguishable by `kind`
+- [x] Notes are scoped to their Project — Notes from one Project never appear under another
+- [x] The Notes area is only reachable with a valid session, same as the rest of the editor page

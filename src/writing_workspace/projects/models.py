@@ -14,6 +14,10 @@ DEFAULT_FORMAT: ContentFormat = "text"
 column itself stays a plain `str` — `ContentFormat` is used at the API boundary
 (response models) instead, where Pydantic has no such restriction."""
 
+NoteKind = Literal["link", "clipping", "thought", "question", "todo"]
+"""See CONTEXT.md's `Kind` entry. Same SQLModel/Literal column limitation as
+`ContentFormat` — `Note.kind` itself is a plain `str`."""
+
 
 class Project(SQLModel, table=True):
     """See CONTEXT.md's `Project` entry: a top-level container for one piece
@@ -35,4 +39,20 @@ class Document(SQLModel, table=True):
     project_id: int = Field(foreign_key="project.id", unique=True)
     body: str = Field(default="")
     format: str = Field(default=DEFAULT_FORMAT)
+    updated_at: datetime = Field(default_factory=utc_now)
+
+
+class Note(SQLModel, table=True):
+    """See CONTEXT.md's `Note` entry: a single unified entity for material
+    not yet worked into the Document — distinguished by `kind`, not by
+    separate entity types. `source_url` is only ever meaningful for
+    `link`-kind Notes; the service layer enforces that, not the schema."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    project_id: int = Field(foreign_key="project.id", index=True)
+    kind: str
+    source_url: str | None = Field(default=None)
+    body: str = Field(default="")
+    format: str = Field(default=DEFAULT_FORMAT)
+    created_at: datetime = Field(default_factory=utc_now)
     updated_at: datetime = Field(default_factory=utc_now)

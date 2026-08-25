@@ -12,6 +12,32 @@
       <div id="editor"></div>
       <button id="save" type="button">Save</button>
       <p id="save-status" role="status"></p>
+
+      <section id="notes">
+        <h2>Notes</h2>
+        <form id="create-note-form">
+          <label>
+            Kind
+            <select name="kind" id="note-kind-select">
+              <option value="link">Link</option>
+              <option value="clipping">Clipping</option>
+              <option value="thought">Thought</option>
+              <option value="question">Question</option>
+              <option value="todo">Todo</option>
+            </select>
+          </label>
+          <label id="source-url-label">
+            Source URL
+            <input type="url" name="source_url" />
+          </label>
+          <label>
+            Text
+            <textarea name="body" required></textarea>
+          </label>
+          <button type="submit">Add note</button>
+        </form>
+        <div id="note-groups"></div>
+      </section>
     </main>
     <script type="module" src="/src/editor.ts"></script>
   </body>
