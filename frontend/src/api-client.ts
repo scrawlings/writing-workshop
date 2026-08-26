@@ -1,4 +1,6 @@
-export type AuthStatus = { authenticated: boolean };
+import type { components } from "./api-types.generated";
+
+export type AuthStatus = components["schemas"]["AuthStatus"];
 
 function jsonInit(method: string, body: unknown): RequestInit {
   return {
@@ -29,20 +31,11 @@ export async function checkSession(): Promise<AuthStatus> {
   return (await response.json()) as AuthStatus;
 }
 
-export type ProjectSummary = {
-  id: number;
-  title: string;
-  created_at: string;
-  updated_at: string;
-};
+export type ProjectSummary = components["schemas"]["ProjectSummary"];
 
-export type ContentFormat = "text" | "markdown";
+export type DocumentContent = components["schemas"]["DocumentResponse"];
 
-export type DocumentContent = {
-  body: string;
-  format: ContentFormat;
-  updated_at: string;
-};
+export type ContentFormat = DocumentContent["format"];
 
 export async function listProjects(): Promise<ProjectSummary[]> {
   const response = await fetch("/api/projects");
@@ -79,17 +72,9 @@ export async function updateDocument(projectId: number, body: string): Promise<D
   return (await response.json()) as DocumentContent;
 }
 
-export type NoteKind = "link" | "clipping" | "thought" | "question" | "todo";
+export type NoteContent = components["schemas"]["NoteResponse"];
 
-export type NoteContent = {
-  id: number;
-  kind: NoteKind;
-  source_url: string | null;
-  body: string;
-  format: ContentFormat;
-  created_at: string;
-  updated_at: string;
-};
+export type NoteKind = NoteContent["kind"];
 
 export type CreateNoteInput = {
   kind: NoteKind;

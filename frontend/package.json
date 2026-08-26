@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "npm run generate:api-types && tsc && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate:api-types": "uv run --project .. writing-workspace-openapi-schema > openapi.json && openapi-typescript openapi.json -o src/api-types.generated.ts -t"
   },
   "devDependencies": {
+    "openapi-typescript": "^7.13.0",
     "typescript": "~6.0.2",
     "vite": "^8.2.2",
     "vitest": "^3.0.0"

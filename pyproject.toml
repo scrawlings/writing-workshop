@@ -17,6 +17,7 @@ dependencies = [
 [project.scripts]
 writing-workspace-serve = "writing_workspace.dev_server:main"
 writing-workspace-reset-password = "writing_workspace.reset_password:main"
+writing-workspace-openapi-schema = "writing_workspace.openapi_schema:main"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]

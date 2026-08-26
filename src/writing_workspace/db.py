@@ -1,3 +1,15 @@
+"""SQLModel/pyright gotchas hit repeatedly in this project — worth knowing
+before touching column definitions or query filters:
+
+- Column comparisons like `.is_(None)` need SQLModel's `col()` wrapper
+  (`col(Session.revoked_at).is_(None)`, not `Session.revoked_at.is_(None)`)
+  or pyright can't see the SQLAlchemy descriptor and reports a type error.
+  See `auth/service.py`'s `revoke_all_sessions`.
+- `Literal[...]` cannot be used as a table-column type — SQLModel raises
+  `TypeError` at class-definition time. See `projects/models.py`'s
+  `DEFAULT_FORMAT` docstring for the reasoning and the workaround.
+"""
+
 from collections.abc import Generator
 
 from sqlmodel import Session as DbSession

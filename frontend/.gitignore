@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Generated from the backend's OpenAPI schema — see `npm run generate:api-types`.
+openapi.json
+src/api-types.generated.ts
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

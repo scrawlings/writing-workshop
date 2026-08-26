@@ -35,7 +35,7 @@ npm install
 npm run build
 ```
 
-`npm run build` runs `tsc` (typecheck only — [`frontend/tsconfig.json`](./frontend/tsconfig.json) has `noEmit: true`) then `vite build`, which bundles three separate entry points (multi-page app, see [ADR-0003](./docs/adr/0003-multi-page-app-not-spa.md)) into `frontend/dist/`. See the `input` map in [`frontend/vite.config.ts`](./frontend/vite.config.ts).
+`npm run build` first runs `generate:api-types` — which shells out to `uv run` to dump the backend's OpenAPI schema, then feeds it to [`openapi-typescript`](https://openapi-ts.dev/) to (re)generate `frontend/src/api-types.generated.ts` (gitignored) — so a backend `uv sync` is a prerequisite even for a frontend-only build. It then runs `tsc` (typecheck only — [`frontend/tsconfig.json`](./frontend/tsconfig.json) has `noEmit: true`) and `vite build`, which bundles three separate entry points (multi-page app, see [ADR-0003](./docs/adr/0003-multi-page-app-not-spa.md)) into `frontend/dist/`. See the `input` map in [`frontend/vite.config.ts`](./frontend/vite.config.ts). Run `npm run generate:api-types` on its own to refresh types during `npm run dev` without a full build.
 
 ### Database schema
 
@@ -122,9 +122,11 @@ Request/response shapes are [Pydantic](https://docs.pydantic.dev/) models define
 **[Vite](https://vite.dev/)** + **TypeScript** + **[Vitest](https://vitest.dev/)**, multi-page (not a SPA — [ADR-0003](./docs/adr/0003-multi-page-app-not-spa.md)): `index.html`, `login.html`, `editor.html`, each with its own entry script. No UI framework — plain DOM APIs. Two kinds of module:
 
 - **Tested logic**, kept free of DOM code: [`api-client.ts`](./frontend/src/api-client.ts) (all `fetch` calls), [`auth-guard.ts`](./frontend/src/auth-guard.ts) (login-redirect logic), [`editor-state.ts`](./frontend/src/editor-state.ts) and [`notes-controller.ts`](./frontend/src/notes-controller.ts) (save/CRUD orchestration, dependencies injected for testability), [`note-grouping.ts`](./frontend/src/note-grouping.ts) (pure grouping logic).
-- **Untested DOM wiring**: `main.ts`, `login.ts`, `editor.ts` — element lookups, event listeners, calls into the modules above.
+- **Untested DOM wiring**: `main.ts`, `login.ts`, `editor.ts` — element lookups, event listeners, calls into the modules above. See [`frontend/CONVENTIONS.md`](./frontend/CONVENTIONS.md) for the rule this split follows.
 
 Document editing uses **[CodeMirror 6](https://codemirror.net/)**'s `basicSetup` bundle.
+
+API resource types (`ProjectSummary`, `DocumentContent`, `NoteContent`, `AuthStatus`, `NoteKind`, `ContentFormat`) are generated from the backend's OpenAPI schema rather than hand-written — see `generate:api-types` above and [`api-client.ts`](./frontend/src/api-client.ts).
 
 ## Testing
 
