@@ -18,5 +18,10 @@
   },
   "dependencies": {
     "codemirror": "^6.0.2"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }
