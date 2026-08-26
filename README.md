@@ -45,6 +45,18 @@ The schema is managed by [Alembic](https://alembic.sqlalchemy.org/) migrations u
 uv run alembic upgrade head
 ```
 
+### Configuration
+
+Runtime settings ([`src/writing_workspace/settings.py`](./src/writing_workspace/settings.py), via [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/)) default to the values below, and are overridable with `WRITING_WORKSPACE_*` environment variables or a `.env` file at the repo root (gitignored):
+
+| Setting                | Env var                                  | Default                    |
+| ----------------------- | ----------------------------------------- | --------------------------- |
+| `db_path`                | `WRITING_WORKSPACE_DB_PATH`                | `writing_workspace.db`      |
+| `certs_dir`              | `WRITING_WORKSPACE_CERTS_DIR`              | `certs/`                    |
+| `host`                   | `WRITING_WORKSPACE_HOST`                   | `0.0.0.0`                   |
+| `port`                   | `WRITING_WORKSPACE_PORT`                   | `8443`                      |
+| `session_lifetime_days`  | `WRITING_WORKSPACE_SESSION_LIFETIME_DAYS`  | `30`                        |
+
 ## Running the app
 
 ### 1. Create the first user
@@ -63,7 +75,7 @@ Run with no `User` row present, it prompts for a username and password and creat
 uv run writing-workspace-serve
 ```
 
-This builds and serves everything from one FastAPI process on `https://0.0.0.0:8443`:
+This builds and serves everything from one FastAPI process on `https://0.0.0.0:8443` by default (see [Configuration](#configuration) to change the host/port):
 
 - API routes under `/api/...`
 - The built frontend (`frontend/dist/`) served as static files, mounted at `/` in [`src/writing_workspace/app.py`](./src/writing_workspace/app.py)

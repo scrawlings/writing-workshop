@@ -8,9 +8,9 @@ sitting behind a reverse proxy or a CA-issued certificate.
 import subprocess
 from pathlib import Path
 
-from writing_workspace.paths import REPO_ROOT
+from writing_workspace.settings import settings
 
-CERTS_DIR = REPO_ROOT / "certs"
+CERTS_DIR = settings.certs_dir
 CERT_FILE = CERTS_DIR / "dev-cert.pem"
 KEY_FILE = CERTS_DIR / "dev-key.pem"
 

@@ -3,14 +3,15 @@
 import uvicorn
 
 from writing_workspace.dev_certificate import ensure_dev_certificate
+from writing_workspace.settings import settings
 
 
 def main() -> None:
     cert_file, key_file = ensure_dev_certificate()
     uvicorn.run(
         "writing_workspace.app:app",
-        host="0.0.0.0",
-        port=8443,
+        host=settings.host,
+        port=settings.port,
         ssl_certfile=str(cert_file),
         ssl_keyfile=str(key_file),
     )

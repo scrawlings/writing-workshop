@@ -15,10 +15,9 @@ from collections.abc import Generator
 from sqlmodel import Session as DbSession
 from sqlmodel import SQLModel, create_engine
 
-from writing_workspace.paths import REPO_ROOT
+from writing_workspace.settings import settings
 
-DB_PATH = REPO_ROOT / "writing_workspace.db"
-DATABASE_URL = f"sqlite:///{DB_PATH}"
+DATABASE_URL = settings.database_url
 
 engine = create_engine(DATABASE_URL)
 

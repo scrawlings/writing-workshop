@@ -14,5 +14,8 @@ frontend/dist/
 # Dev TLS certificate (generated locally, never committed)
 certs/
 
+# Local settings overrides — see src/writing_workspace/settings.py
+.env
+
 # Editor/OS
 .DS_Store

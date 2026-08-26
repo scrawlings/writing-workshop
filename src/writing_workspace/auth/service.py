@@ -1,6 +1,5 @@
 import hashlib
 import secrets
-from datetime import timedelta
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
@@ -9,8 +8,7 @@ from sqlmodel import col, select
 from writing_workspace.auth.models import Session, User
 from writing_workspace.clock import utc_now
 from writing_workspace.db import DbSession
-
-SESSION_LIFETIME = timedelta(days=30)
+from writing_workspace.settings import settings
 
 _password_hasher = PasswordHasher()
 
@@ -55,7 +53,7 @@ def issue_session(db: DbSession, user: User) -> tuple[Session, str]:
     session = Session(
         token_hash=_hash_token(raw_token),
         user_id=user.id,
-        expires_at=utc_now() + SESSION_LIFETIME,
+        expires_at=utc_now() + settings.session_lifetime,
     )
     db.add(session)
     db.commit()
