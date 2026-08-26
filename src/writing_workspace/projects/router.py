@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, status
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 from writing_workspace.auth.dependencies import require_session
 from writing_workspace.db import DbSession, get_session
@@ -62,6 +62,15 @@ class CreateNoteRequest(BaseModel):
     kind: NoteKind
     body: str = ""
     source_url: str | None = None
+
+    @model_validator(mode="after")
+    def _clear_source_url_unless_link(self) -> CreateNoteRequest:
+        """`source_url` is only ever meaningful for `link`-kind Notes — see
+        CONTEXT.md's `Note` entry. Enforced here, at the API boundary, so
+        `create_note` can trust the value it's given."""
+        if self.kind != "link":
+            self.source_url = None
+        return self
 
 
 class UpdateNoteRequest(BaseModel):

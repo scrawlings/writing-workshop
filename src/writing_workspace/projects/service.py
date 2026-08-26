@@ -86,8 +86,7 @@ def create_note(
         project_id=project.id,
         kind=kind,
         body=body,
-        # `source_url` is only ever meaningful for `link`-kind Notes.
-        source_url=source_url if kind == "link" else None,
+        source_url=source_url,
         format=DEFAULT_FORMAT,
     )
     db.add(note)

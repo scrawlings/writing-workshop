@@ -46,7 +46,8 @@ class Note(SQLModel, table=True):
     """See CONTEXT.md's `Note` entry: a single unified entity for material
     not yet worked into the Document — distinguished by `kind`, not by
     separate entity types. `source_url` is only ever meaningful for
-    `link`-kind Notes; the service layer enforces that, not the schema."""
+    `link`-kind Notes; `CreateNoteRequest`'s `model_validator` enforces that
+    at the API boundary (see `projects/router.py`), not the table schema."""
 
     id: int | None = Field(default=None, primary_key=True)
     project_id: int = Field(foreign_key="project.id", index=True)
